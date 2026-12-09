@@ -1,4 +1,4 @@
-import type { SkillType, SkillSource, SkillDomain } from "@portfolios/types/resume";
+import type { SkillType, SkillSource } from "@portfolios/types/resume";
 
 export type Section = "about" | "experience" | "skills" | "contact" | "help" | "ls" | null;
 
@@ -11,4 +11,4 @@ export const COMMANDS: { title: string; cmd: string; section: Section }[] = [
 
 export const SKILL_TYPES: SkillType[] = ["language", "framework", "tool", "methodology", "soft", "other"];
 export const SOURCES: SkillSource[] = ["work", "education", "cert", "self", "various"];
-export const DOMAINS: SkillDomain[] = ["backend", "frontend", "devops", "data", "general"];
+export { DOMAINS } from "@portfolios/data/resume";

@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, lazy, Suspense } from "react";
 import type { MouseEvent, TouchEvent, CSSProperties } from "react";
-import { resume, getEnrichedSkills } from "@portfolios/data/resume";
+import { resume, getEnrichedSkills, DOMAINS } from "@portfolios/data/resume";
 import DesktopWindowFrame, { MIN_HEIGHT, MIN_WIDTH, OsTheme, ResizeSide } from "./DesktopWindow";
 import { useIsMobile } from "@hooks";
 import headshot from "@assets/headshot.jpg";
@@ -70,24 +70,24 @@ interface DesktopWindow {
 }
 
 function createInitialWindows(): DesktopWindow[] {
-  const defaultOpenWindows: WindowId[] = ["profile", "skills", "experience", "contact"];
+  const defaultOpenWindows: WindowId[] = ["skills", "experience", "contact", "profile"];
   const isMobile = typeof window !== "undefined" && window.innerWidth < MOBILE_BREAKPOINT;
 
   const baseWindow: Pick<DesktopWindow, "isOpen"> = { isOpen: false };
   const baseWindows: Pick<DesktopWindow, "id" | "title" | "isOpen">[] = [
-    { id: "profile", title: "Bernardo - Profile", ...baseWindow },
     { id: "skills", title: "Skills - Map", ...baseWindow },
     { id: "experience", title: "Experience - Timeline", ...baseWindow },
     { id: "contact", title: "Contact - Links", ...baseWindow },
     { id: "headshot", title: "Headshot", ...baseWindow },
+    { id: "profile", title: "Bernardo - Profile", ...baseWindow },
   ];
 
   if (isMobile) {
     const { width, height, x, y } = getMobileWindowDimensions();
     const maxOffset = (window.innerHeight - height - 220) / baseWindows.length;
     const customHeights: Partial<Record<WindowId, number>> = {
-      profile: 50,
-      contact: 50,
+      profile: 10,
+      contact: 10,
     };
     const windows = baseWindows.map((w, index) => {
       const isOpen = defaultOpenWindows.includes(w.id);
@@ -117,15 +117,12 @@ export default function DesktopLayout({ initialOsTheme = "macclassic", onOsChang
   const isMobile = useIsMobile();
 
   const skills = getEnrichedSkills();
-  const groupedSkills = skills.reduce(
-    (acc, skill) => {
-      const key = skill.domain;
-      if (!acc[key]) acc[key] = [];
-      acc[key].push(skill);
-      return acc;
-    },
-    {} as Record<string, ReturnType<typeof getEnrichedSkills>>,
-  );
+  // Grouped by domain, in DOMAINS order (empty domains omitted)
+  const groupedSkills = Object.fromEntries(
+    DOMAINS.map((domain) => [domain, skills.filter((skill) => skill.domain === domain)]).filter(
+      ([, domainSkills]) => domainSkills.length > 0,
+    ),
+  ) as Record<string, ReturnType<typeof getEnrichedSkills>>;
 
   const getWindowContent = (id: WindowId): React.ReactNode => {
     switch (id) {

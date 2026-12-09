@@ -112,7 +112,9 @@ export default function Landing(props: { resume: ResumeSchema }) {
               </h1>
             </div>
             <div className="md:col-span-2 max-w-md">
-              <p className="mt-3 text-lg md:text-2xl text-center text-base-content">{props.resume.basics.headline}</p>
+              <p className="mt-3 text-lg md:text-2xl text-center text-base-content">
+                {props.resume.basics.headline ?? props.resume.basics.label}
+              </p>
             </div>
           </div>
         </Parallax>

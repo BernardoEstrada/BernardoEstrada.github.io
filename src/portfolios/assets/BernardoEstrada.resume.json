@@ -2,18 +2,21 @@
   "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
   "basics": {
     "name": "Bernardo Estrada",
-    "label": "Tec de Monterrey Student and Full-stack developer",
-    "image": "",
+    "label": "Full-Stack Software Engineer · Backend & Reliability",
     "email": "estradaf.bernardo@gmail.com",
-    "phone": "",
-    "url": "",
-    "headline": "Full stack engineer focused on Backend and site reliability. Data engineer. Tec de Monterrey graduate",
-    "summary": "I am a young student studying Computer Systems Engineering at Tecnológico de Monterrey Campus Querétaro, scheduled to graduate in May 2023. I have experience in robotics and programming workshops, social service at the Ecology Institute of CONACYT, an exchange in Moncton, Canada, CCNA1 and CCNA2 certifications issued by CISCO, and work experience at nibbio, GE Aviation, Leadsales and Microsoft. My skills include React, Node.js, NestJS, Full-Stack Development, TypeScript and React Hooks.",
+    "url": "https://berest.dev",
+    "summary": "Full-stack engineer with 5+ years of experience, now a Software Engineer III on Gusto's Benefits team, working remotely from Mexico with US-based teams. Mostly backend work: moving tens of thousands of employees' benefit accounts between providers, and making slow or unreliable services fast and dependable. Day to day in Ruby on Rails, gRPC, GraphQL, React and TypeScript.",
     "location": {
-      "countryCode": "ES",
-      "address": ""
+      "city": "Querétaro",
+      "region": "Querétaro",
+      "countryCode": "MX"
     },
     "profiles": [
+      {
+        "network": "GitHub",
+        "username": "BernardoEstrada",
+        "url": "https://github.com/BernardoEstrada"
+      },
       {
         "network": "LinkedIn",
         "username": "bernardoef",
@@ -23,326 +26,156 @@
   },
   "work": [
     {
+      "name": "Gusto",
+      "position": "Software Engineer III, Benefits",
+      "location": "Remote",
+      "url": "https://gusto.com",
+      "startDate": "2026-05",
+      "summary": "Promoted from Software Engineer II.",
+      "highlights": [
+        "Built 76 contract tests across 6 APIs so a major upgrade of a third-party API client could ship safely; it went out with no production issues",
+        "Built a comparison view for benefits enrollment across the stack (UI, feature flags, analytics) and shipped it as an A/B test",
+        "Wrote 11 on-call guides and a decision tree for issues that kept coming up, cutting the time on-call engineers take to fix them",
+        "Built a knowledge base of ~40 docs that the team's AI agents read directly",
+        "Built a bot that organizes pull request review requests, used by 10 engineers and now available org-wide"
+      ]
+    },
+    {
+      "name": "Gusto",
+      "position": "Software Engineer II, Benefits",
+      "location": "Remote",
+      "url": "https://gusto.com",
+      "startDate": "2023-11",
+      "endDate": "2026-05",
+      "highlights": [
+        "Led the move of HSA, FSA, dependent care and commuter accounts for thousands of employers and tens of thousands of employees from a legacy provider to a new one, with 40,000+ automated checks that the data came over correctly",
+        "As tech lead, removed the old provider's integration, which was tightly coupled to the code: wrote the spec, tracked down 14 database tables and 170+ code references that depended on it, and planned and completed a phased removal with rollback and recovery steps",
+        "Built an internal tool that lets the support team retry failed deposits themselves instead of waiting on engineering; failed transactions dropped ~70%",
+        "Cut average API response time roughly in half on a self-serve reporting feature with caching and optimization",
+        "Ended recurring timeouts in a reporting pipeline by moving its work to background processing after consumer lag passed 1,500 messages",
+        "Fixed a production incident within hours (7 PRs in ~24h), wrote the post-mortem and added 4 layers of CI checks to catch it next time",
+        "Rated \"High\" in 5 review cycles in a row; mentored a junior engineer and interviewed 8+ intern candidates"
+      ]
+    },
+    {
       "name": "Leadsales",
       "position": "Full Stack Software Engineer",
-      "startDate": "2021-12-31",
-      "endDate": "2023-07-31",
-      "highlights": [],
-      "summary": "I played a significant role in full-stack development, proficiently handling both front-end and back-end tasks. I followed the Domain-Driven Design (DDD) architecture and adhered to the Capability Maturity Model Integration (CMMI) practices, ensuring efficient project management. Additionally, I embraced agile planning methodologies to enhance productivity and deliver high-quality results.\n\nIn the back-end development phase, I primarily focused on microservices within a monorepo environment, leveraging the power of NestJs and NX frameworks. I skillfully utilized a range of cutting-edge technologies such as gRPC, WebSockets, and CQRS to develop robust and scalable solutions.",
-      "url": "https://www.linkedin.com/company/leadsalesapp/",
-      "location": "Queretaro, Qro. Mexico"
+      "location": "Querétaro, Mexico",
+      "startDate": "2021-12",
+      "endDate": "2023-07",
+      "highlights": [
+        "Designed microservices for a WhatsApp CRM used by ~2,000 customers, in an NX monorepo with NestJS, gRPC, WebSockets and CQRS, following Domain-Driven Design",
+        "Built the data pipeline behind the CRM's analytics-as-a-service product with SQL, dbt, BigQuery, PostgreSQL and C++",
+        "Built and documented the CRM's UI components in Storybook"
+      ]
     },
     {
       "name": "Microsoft",
       "position": "Software Engineer Intern",
-      "startDate": "2022-06-30",
-      "endDate": "2022-09-30",
-      "highlights": [],
-      "summary": "Specialized in frontend development using React.",
-      "url": "https://www.linkedin.com/company/microsoft/",
-      "location": "Redmond, Washington, United States"
-    },
-    {
-      "name": "nibbio",
-      "position": "Robotic Process Automation Engineer",
-      "startDate": "2021-08-31",
-      "endDate": "2021-11-30",
-      "highlights": [],
-      "url": "https://www.linkedin.com/company/nibbioco/"
+      "location": "Redmond, WA",
+      "url": "https://www.microsoft.com",
+      "startDate": "2022-06",
+      "endDate": "2022-09",
+      "highlights": [
+        "Built internal settings dashboards for Identity DSMC (datacenter security configuration management) in React and TypeScript"
+      ]
     },
     {
       "name": "GE Aviation",
-      "position": "Digital Technology Intern",
-      "startDate": "2020-10-31",
-      "endDate": "2021-09-30",
-      "highlights": [],
-      "url": "https://www.linkedin.com/company/geaerospace/",
-      "location": "Querétaro Arteaga, México"
-    }
-  ],
-  "volunteer": [
-    {
-      "organization": "Instituto de Ecología, A.C.",
-      "position": "Asistente en laboratorio de introducción a la ciencia",
-      "startDate": "2016-03-31",
-      "endDate": "2016-08-31",
-      "summary": "Helped organize lab sessions, inventoried lab materials and provided IT support for lab computers and equipment\n\nAyudé a organizar las sesiones de laboratorio, inventarié los materiales del laboratorio y brindé soporte técnico para las computadoras y el equipo del laboratorio",
-      "highlights": [],
-      "url": "https://www.linkedin.com/company/inecol-mx/"
-    },
-    {
-      "organization": "Qariño Animal (Querétaro, México)",
-      "position": "Desarrollador web",
-      "startDate": "2020-02-28",
-      "endDate": "2020-08-31",
-      "summary": "Create a custom web app for non-profit dog shelter to assist with adoption and advertising.\nTechnologies: PHP, Apache, JS, AJAX, and UiKit.\n\nCrear una aplicación web personalizada para refugio de perros sin fines de lucro para ayudar con adopciones y publicidad.\nTecnologías: PHP, Apache, JS, AJAX y UiKit.",
-      "highlights": [],
-      "url": ""
-    },
-    {
-      "organization": "GAAP I.A.P. (Querétaro, México)",
-      "position": "Desarrollador web",
-      "startDate": "2021-02-28",
-      "endDate": "2021-06-30",
-      "summary": "Create a web app for non-profit geriatric center to assist with advertising, donations and community outreach using NodeJS, Vue, Jest, GitHub actions and TypeScript.\n\nCrear una aplicación web para centro geriátrico sin fines de lucro para ayudar con publicidad, donaciones y alcance a la comunidad utilizando NodeJS, Vue, Jest, GitHub actions y TypeScript.",
-      "highlights": [],
-      "url": ""
+      "position": "Digital Technology Intern (part-time)",
+      "location": "Querétaro, Mexico",
+      "startDate": "2020-10",
+      "endDate": "2021-09",
+      "highlights": [
+        "Built full-stack features for internal tools used by contractors, with Angular, Node.js, TypeScript, TypeORM, Swagger, Redis and Elasticsearch"
+      ]
     }
   ],
   "education": [
     {
       "institution": "Tecnológico de Monterrey",
-      "area": "Computer  Systems Engineering ",
+      "url": "https://tec.mx",
+      "area": "Computer Systems Engineering",
       "studyType": "Engineer's degree",
-      "startDate": "2018-08-31",
-      "endDate": "2023-12-31",
-      "score": "",
-      "courses": []
+      "startDate": "2018-08",
+      "endDate": "2023-06"
     },
     {
       "institution": "Algebra University College",
       "area": "Artificial Intelligence",
       "studyType": "International Study Program",
-      "startDate": "2023-01-31",
-      "endDate": "2023-02-28",
-      "score": "",
-      "courses": []
+      "startDate": "2023-01",
+      "endDate": "2023-02"
     }
   ],
-  "awards": [],
-  "certificates": [
-    {
-      "name": "CCNA R&S: Routing and Switching Essentials",
-      "issuer": "Cisco",
-      "startDate": "2021-06-30"
-    },
-    {
-      "name": "CCNA R&S: Introduction to Networks",
-      "issuer": "Cisco",
-      "startDate": "2019-12-31"
-    }
-  ],
-  "publications": [],
   "skills": [
     {
-      "name": "Robotic Process Automation (RPA)",
-      "level": "",
-      "keywords": []
+      "name": "Languages",
+      "keywords": ["Ruby", "TypeScript", "JavaScript", "SQL"]
     },
     {
-      "name": "MongoDB",
-      "level": "",
-      "keywords": []
+      "name": "Backend",
+      "keywords": ["Ruby on Rails", "Node.js", "NestJS", "Express", "gRPC", "GraphQL", "REST APIs", "Apache Kafka", "Sidekiq"]
     },
     {
-      "name": "PostgreSQL",
-      "level": "",
-      "keywords": []
+      "name": "Frontend",
+      "keywords": ["React", "Tailwind CSS", "Storybook"]
     },
     {
-      "name": "Domain-Driven Design (DDD)",
-      "level": "4",
-      "keywords": []
+      "name": "Databases",
+      "keywords": ["PostgreSQL", "Redis"]
     },
     {
-      "name": "NX",
-      "level": "",
-      "keywords": []
+      "name": "Testing & Observability",
+      "keywords": ["RSpec", "Contract testing", "Datadog"]
     },
     {
-      "name": "Storybook",
-      "level": "",
-      "keywords": []
+      "name": "Cloud & Infrastructure",
+      "keywords": ["AWS", "Terraform", "Docker", "Kubernetes", "Helm", "Devspace", "Linux"]
     },
     {
-      "name": "Kubernetes",
-      "shortName": "K8s",
-      "group": "DevOps",
-      "level": "",
-      "keywords": []
+      "name": "AI Engineering",
+      "keywords": ["Claude Code", "Agent skill authoring", "Multi-agent orchestration", "MCP servers", "Knowledge bases for AI agents"]
     },
     {
-      "name": "Parallel Multithreaded Machine (PM2)",
-      "level": "",
-      "keywords": []
+      "name": "Practices",
+      "keywords": ["A/B testing", "Feature flags", "Data migrations", "Incident response and post-mortems"]
     },
     {
-      "name": "Docker Products",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Determine how a router forwards traffic based on the content of a routing table",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Explain how switching works in a small or medium-sized business network",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Use network monitoring tools and management protocols to troubleshoot data networks",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Configure available monitoring tools for a small or medium-sized business network",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Configure initial parameters on a network device",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Configure Ethernet switch ports",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Implement VLAN",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Implement static routing and RIPv2",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Implement DHCP on a router",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Implement network address translation (NAT)",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Implement access control lists (ACLs) for traffic filtering",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Peer Mentoring",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Automation",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "React",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Explain network technologies",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Configure initial settings on a network device",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Problem Solving",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Electronics",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Determinar cómo un router redirecciona el tráfico según el contenido de una tabla de routing.",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Full-Stack Development",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Explain how switching operates in a small to medium-sized business network",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Analitical",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Programming",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "React Hooks",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Configure monitoring tools available for small to medium-sized business networks",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "NestJS",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Describe router hardware",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "JavaScript",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "TypeScript",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Node.js",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Explain how devices access local and remote network resources",
-      "level": "",
-      "keywords": []
-    },
-    {
-      "name": "Implement basic network connectivity between devices",
-      "level": "",
-      "keywords": []
+      "name": "Earlier (2020 – 2023)",
+      "keywords": ["NX", "WebSockets", "CQRS", "BigQuery", "dbt", "C++", "Angular", "Elasticsearch"]
     }
   ],
-  "languages": [
+  "projects": [
     {
-      "language": "es",
-      "fluency": "Native Speaker"
+      "name": "Pagebin",
+      "description": "Built a self-hosted page-sharing app with versions, per-page access control and an MCP server and Claude plugin so AI agents can publish pages directly",
+      "url": "https://github.com/BernardoEstrada/pagebin",
+      "startDate": "2026-10",
+      "keywords": ["NestJS", "React", "TypeScript", "MCP", "SQLite", "PostgreSQL", "Docker"]
+    },
+    {
+      "name": "Homeclip",
+      "description": "Built a self-hosted app that puts self-hosted web apps on family iPhones and iPads as web clips, generating iOS configuration profiles with per-user and per-group access",
+      "url": "https://github.com/BernardoEstrada/homeclip",
+      "startDate": "2026-11",
+      "keywords": ["NestJS", "React", "TypeScript", "SQLite", "PostgreSQL", "Docker"]
+    },
+    {
+      "name": "floors-card",
+      "description": "Built an open-source custom Home Assistant dashboard card in TypeScript by reverse engineering Home Assistant's internals",
+      "url": "https://github.com/BernardoEstrada/floors-card",
+      "startDate": "2025-03",
+      "endDate": "2025-04",
+      "keywords": ["TypeScript", "Home Assistant"]
+    },
+    {
+      "name": "Homelab",
+      "description": "Run ~70 self-hosted services at 99% uptime over the last 2 years on Proxmox, ZFS, Docker Compose and k3s, with service monitoring, a fallback machine, automated backups, a Traefik reverse proxy, VLANs and VPN access",
+      "startDate": "2021-10"
     }
   ],
-  "interests": [],
-  "references": [],
-  "projects": [],
   "meta": {
-    "version": "v1.0.0",
-    "canonical": "https://github.com/jsonresume/resume-schema/blob/v1.0.0/schema.json"
+    "version": "v1.0.0"
   }
 }

@@ -55,7 +55,7 @@ export interface ResumeSchema {
 
 export type SkillType = "language" | "framework" | "tool" | "methodology" | "soft" | "other";
 export type SkillSource = "work" | "education" | "cert" | "self" | "various";
-export type SkillDomain = "backend" | "frontend" | "devops" | "data" | "general";
+export type SkillDomain = "backend" | "frontend" | "devops" | "data" | "ai" | "general";
 
 export interface EnrichedSkill {
   name: string;

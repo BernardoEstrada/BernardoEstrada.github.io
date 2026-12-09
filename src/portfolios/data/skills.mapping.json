@@ -1,0 +1,39 @@
+{
+  "categories": {
+    "Languages": { "type": "language" },
+    "Backend": { "type": "framework" },
+    "Frontend": { "type": "framework" },
+    "Databases": { "type": "tool", "domain": "data" },
+    "Testing & Observability": { "type": "tool", "domain": "devops" },
+    "Cloud & Infrastructure": { "type": "tool", "domain": "devops" },
+    "AI Engineering": { "type": "tool", "domain": "ai", "source": "various" },
+    "Practices": { "type": "methodology" }
+  },
+  "skills": {
+    "Ruby": { "domain": "backend" },
+    "SQL": { "domain": "data" },
+    "Ruby on Rails": { "shortName": "Rails" },
+    "Node.js": { "type": "tool" },
+    "gRPC": { "type": "tool" },
+    "GraphQL": { "type": "tool" },
+    "REST APIs": { "shortName": "REST", "type": "methodology" },
+    "Apache Kafka": { "shortName": "Kafka", "type": "tool" },
+    "Sidekiq": { "type": "tool" },
+    "Storybook": { "type": "tool" },
+    "Contract testing": { "shortName": "Contracts", "type": "methodology" },
+    "Agent skill authoring": { "shortName": "Skills", "type": "methodology" },
+    "Multi-agent orchestration": { "type": "methodology" },
+    "Knowledge bases for AI agents": { "shortName": "AI KBs", "type": "methodology" },
+    "Feature flags": { "shortName": "Flags" },
+    "Data migrations": { "shortName": "Migrations", "domain": "data" },
+    "Incident response and post-mortems": { "shortName": "Incidents", "domain": "devops" },
+    "NX": { "type": "tool", "domain": "frontend" },
+    "WebSockets": { "type": "tool", "domain": "backend" },
+    "CQRS": { "type": "methodology", "domain": "backend" },
+    "BigQuery": { "type": "tool", "domain": "data" },
+    "dbt": { "type": "tool", "domain": "data" },
+    "C++": { "type": "language" },
+    "Angular": { "type": "framework", "domain": "frontend" },
+    "Elasticsearch": { "shortName": "Elastic", "type": "tool", "domain": "data" }
+  }
+}

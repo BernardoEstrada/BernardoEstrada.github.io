@@ -22,7 +22,7 @@ export default function App() {
       </Suspense>
       <Helmet>
         <title>{resume.basics.name}</title>
-        <meta name="description" content={resume.basics.headline} />
+        <meta name="description" content={resume.basics.headline ?? resume.basics.label} />
         <meta name="theme-color" content={colors.b1} />
       </Helmet>
       <Suspense fallback={null}>
