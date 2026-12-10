@@ -29,6 +29,9 @@ jobs:
       - name: Build
         run: yarn build
         if: always()
+      - name: Install Playwright Chromium
+        run: yarn playwright install --with-deps chromium
+        if: success()
       - name: Generate static site
         run: yarn generate
         if: success()
