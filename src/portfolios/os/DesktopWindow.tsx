@@ -22,6 +22,8 @@ export interface DesktopFrameProps {
   height: number;
   isFocused: boolean;
   isMobile?: boolean;
+  /** Size the content area to its content instead of `height`. */
+  fitContent?: boolean;
   debugResizeHandlesEnabled?: boolean;
   onMouseDownTitle: (e: MouseEvent<HTMLDivElement>) => void;
   onTouchStartTitle?: (e: TouchEvent<HTMLDivElement>) => void;
@@ -59,6 +61,7 @@ export default function DesktopWindowFrame({
   height,
   isFocused,
   isMobile = false,
+  fitContent = false,
   onMouseDownTitle,
   onTouchStartTitle,
   onMouseDownWindow,
@@ -71,7 +74,7 @@ export default function DesktopWindowFrame({
     left: x,
     top: y,
     zIndex: z,
-    width: isMobile ? "calc(100vw - 24px)" : width,
+    width,
     maxWidth: isMobile ? "calc(100vw - 24px)" : "90vw",
   };
 
@@ -93,7 +96,7 @@ export default function DesktopWindowFrame({
   const contentArea = (
     <div
       className="bg-base-100 border-t border-base-300 relative overflow-auto"
-      style={{ height: isMobile ? "min(60vh, 400px)" : height }}
+      style={{ height: fitContent ? undefined : height }}
     >
       {children}
     </div>

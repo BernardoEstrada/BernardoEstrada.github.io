@@ -1,7 +1,7 @@
 import { Suspense, lazy } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
-const HomePage = lazy(() => import("./HomePage"));
+const LandingPage = lazy(() => import("./LandingPage"));
 const NotFoundPage = lazy(() => import("./NotFoundPage"));
 const OsPortfolio = lazy(() => import("./portfolios/os/App"));
 const EditorPortfolio = lazy(() => import("./portfolios/editor/App"));
@@ -12,7 +12,9 @@ export default function App() {
     <BrowserRouter basename="">
       <Suspense fallback={null}>
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          {/* / redirects to the landing page for now (HomePage.tsx kept for later) */}
+          <Route path="/" element={<Navigate to="/portfolio" replace />} />
+          <Route path="/portfolio" element={<LandingPage />} />
           <Route path="/portfolio/os" element={<OsPortfolio />} />
           <Route path="/portfolio/os/:os" element={<OsPortfolio />} />
           <Route path="/portfolio/wip" element={<WipPortfolio />} />

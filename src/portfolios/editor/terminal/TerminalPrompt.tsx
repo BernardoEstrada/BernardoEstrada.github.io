@@ -116,7 +116,7 @@ export default function TerminalPrompt({ value, onChange, onRun, suggestions, hi
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder=" type a command (try 'help' or 'ls')..."
-          className="flex-1 bg-transparent outline-none placeholder:opacity-50"
+          className="flex-1 bg-transparent text-base outline-none placeholder:opacity-50 md:text-sm"
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}

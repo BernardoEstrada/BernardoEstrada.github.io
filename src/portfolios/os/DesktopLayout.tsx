@@ -1,10 +1,23 @@
-import { useState, useCallback, useEffect, lazy, Suspense } from "react";
+import { useState, useCallback, useEffect, useLayoutEffect, useRef, lazy, Suspense } from "react";
 import type { MouseEvent, TouchEvent, CSSProperties } from "react";
-import { resume, getEnrichedSkills, DOMAINS } from "@portfolios/data/resume";
+import { resume, getEnrichedSkills } from "@portfolios/data/resume";
 import DesktopWindowFrame, { MIN_HEIGHT, MIN_WIDTH, OsTheme, ResizeSide } from "./DesktopWindow";
-import { useIsMobile } from "@hooks";
+import { useIsMobile, useThemeColor } from "@hooks";
+import { isEmbedded, postToParent } from "../embed";
 import headshot from "@assets/headshot.jpg";
-import profileIcon from "@assets/icons/os/win/profile.png";
+// Win95: Chicago95 (see assets/icons/os/win/CREDITS.md); Mac Classic: pixelarticons (see assets/icons/os/mac/CREDITS.md)
+import winProfileIcon from "@assets/icons/os/win/profile.png";
+import winSkillsIcon from "@assets/icons/os/win/skills.png";
+import winExperienceIcon from "@assets/icons/os/win/experience.png";
+import winContactIcon from "@assets/icons/os/win/contact.png";
+import winHeadshotIcon from "@assets/icons/os/win/headshot.png";
+import winThemeIcon from "@assets/icons/os/win/theme.png";
+import macProfileIcon from "@assets/icons/os/mac/profile.svg";
+import macSkillsIcon from "@assets/icons/os/mac/skills.svg";
+import macExperienceIcon from "@assets/icons/os/mac/experience.svg";
+import macContactIcon from "@assets/icons/os/mac/contact.svg";
+import macHeadshotIcon from "@assets/icons/os/mac/headshot.svg";
+import macThemeIcon from "@assets/icons/os/mac/theme.svg";
 import React from "react";
 
 const LazyProfile = lazy(() => import("./windowContent/Profile"));
@@ -16,6 +29,46 @@ export type WindowId = "profile" | "skills" | "experience" | "contact" | "headsh
 
 const MOBILE_BREAKPOINT = 768;
 const TITLE_BAR_HEIGHT = 44;
+
+// Auto layout (see computeAutoLayout). Runs until the user drags or resizes a window.
+const LAYOUT_PADDING = 12;
+const LAYOUT_GAP = 10;
+/** Room for the hard drop shadow on the right/bottom of each frame. */
+const FRAME_SHADOW = 6;
+/** Windows whose content area sizes to its content while auto layout is on (everything visible). */
+const FIT_CONTENT_WINDOWS: WindowId[] = ["profile", "contact"];
+/** Share of the contact/headshot row given to contact. */
+const CONTACT_ROW_SHARE = 0.68;
+/** Two columns (profile/contact/headshot | skills/experience) when the window area is at least this wide. */
+const TWO_COLUMN_MIN_WIDTH = 900;
+const SINGLE_COLUMN_MAX_WIDTH = 640;
+const LEFT_COLUMN_MAX_WIDTH = 680;
+/** Desktop: skills sits alone in a narrower right column. */
+const SKILLS_COLUMN_MAX_WIDTH = 440;
+/** Fallbacks for title bar + borders before a window has been measured. */
+const DEFAULT_FRAME_CHROME = TITLE_BAR_HEIGHT + 7;
+const DEFAULT_CASCADE_OFFSET = TITLE_BAR_HEIGHT + 3;
+/** Single column (mobile/tablet): horizontal cascade step between skills (left) and experience (right). */
+const MOBILE_CASCADE_X = 16;
+const TABLET_CASCADE_X = 24;
+/** Experience size relative to its slot: tablet (vs. skills) and desktop (vs. left column below the row). */
+const TABLET_EXPERIENCE_SCALE = { width: 0.85, height: 0.55 } as const;
+const DESKTOP_EXPERIENCE_SCALE = { width: 0.85, height: 0.75 } as const;
+/**
+ * Random inset (px) per window so the tiling looks hand-placed. Windows only move inward/shrink,
+ * so they stay inside their slot; vertical jitter may exceed LAYOUT_GAP, so windows can overlap slightly.
+ */
+const JITTER_X = { mobile: 8, tablet: 24, desktop: 36 } as const;
+const JITTER_Y = { mobile: 6, tablet: 14, desktop: 18 } as const;
+
+/** Per-window random factors in [0, 1), fixed for the session so re-layouts don't make windows twitch. */
+type LayoutJitter = Record<WindowId, { x: number; y: number; w: number }>;
+function createLayoutJitter(): LayoutJitter {
+  const ids: WindowId[] = ["profile", "contact", "headshot", "skills", "experience"];
+  return Object.fromEntries(
+    ids.map((id) => [id, { x: Math.random(), y: Math.random(), w: Math.random() }]),
+  ) as LayoutJitter;
+}
 
 const OS_DESKTOP_COLORS: Record<OsTheme, { bg: string; color: string }> = {
   win95: { bg: "#008080", color: "#c0c0c0" },
@@ -32,7 +85,7 @@ function clampWindowPosition(x: number, y: number, width: number, height: number
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const effectiveVh = isMobile && window.visualViewport ? Math.min(vh, window.visualViewport.height) : vh;
-  const frameWidth = isMobile ? vw - 24 : width;
+  const frameWidth = width;
   const frameHeight = height + TITLE_BAR_HEIGHT - 12;
   const clampedX = Math.max(0, Math.min(x, vw - frameWidth));
   const clampedY = Math.max(0, Math.min(y, effectiveVh - frameHeight));
@@ -50,12 +103,12 @@ function getMobileWindowDimensions() {
 type DesktopIconIcon = Partial<Record<OsTheme, React.ComponentType | React.ReactElement | string>>;
 
 const DESKTOP_ICONS: { id: WindowId | "theme"; label: string; icon?: DesktopIconIcon }[] = [
-  { id: "profile", label: "Profile", icon: { win95: profileIcon } },
-  { id: "skills", label: "Skills" },
-  { id: "experience", label: "Experience" },
-  { id: "contact", label: "Contact" },
-  { id: "headshot", label: "Headshot" },
-  { id: "theme", label: "Theme" },
+  { id: "profile", label: "Profile", icon: { win95: winProfileIcon, macclassic: macProfileIcon } },
+  { id: "skills", label: "Skills", icon: { win95: winSkillsIcon, macclassic: macSkillsIcon } },
+  { id: "experience", label: "Experience", icon: { win95: winExperienceIcon, macclassic: macExperienceIcon } },
+  { id: "contact", label: "Contact", icon: { win95: winContactIcon, macclassic: macContactIcon } },
+  { id: "headshot", label: "Headshot", icon: { win95: winHeadshotIcon, macclassic: macHeadshotIcon } },
+  { id: "theme", label: "Theme", icon: { win95: winThemeIcon, macclassic: macThemeIcon } },
 ];
 
 interface DesktopWindow {
@@ -69,42 +122,159 @@ interface DesktopWindow {
   height: number;
 }
 
-function createInitialWindows(): DesktopWindow[] {
-  const defaultOpenWindows: WindowId[] = ["skills", "experience", "contact", "profile"];
-  const isMobile = typeof window !== "undefined" && window.innerWidth < MOBILE_BREAKPOINT;
-
-  const baseWindow: Pick<DesktopWindow, "isOpen"> = { isOpen: false };
-  const baseWindows: Pick<DesktopWindow, "id" | "title" | "isOpen">[] = [
-    { id: "skills", title: "Skills - Map", ...baseWindow },
-    { id: "experience", title: "Experience - Timeline", ...baseWindow },
-    { id: "contact", title: "Contact - Links", ...baseWindow },
-    { id: "headshot", title: "Headshot", ...baseWindow },
-    { id: "profile", title: "Bernardo - Profile", ...baseWindow },
+function createInitialWindows(
+  isMobile = typeof window !== "undefined" && window.innerWidth < MOBILE_BREAKPOINT,
+): DesktopWindow[] {
+  // All windows open. Geometry is a placeholder: computeAutoLayout positions windows once they're measured.
+  // z: experience above skills, profile on top (focused).
+  const zOrder: WindowId[] = ["skills", "experience", "headshot", "contact", "profile"];
+  const baseWindows: Pick<DesktopWindow, "id" | "title">[] = [
+    { id: "profile", title: "Bernardo - Profile" },
+    { id: "contact", title: "Contact - Links" },
+    { id: "headshot", title: "Headshot" },
+    { id: "skills", title: "Skills - Map" },
+    { id: "experience", title: "Experience - Timeline" },
   ];
+  const { width, height, x, y } = isMobile
+    ? getMobileWindowDimensions()
+    : { width: 460, height: 280, x: 160, y: LAYOUT_PADDING };
+  return baseWindows.map((w, index) => ({
+    ...w,
+    x,
+    y: y + index * TITLE_BAR_HEIGHT,
+    width,
+    height,
+    z: zOrder.indexOf(w.id) + 1,
+    isOpen: true,
+  }));
+}
 
+type WindowGeometry = Pick<DesktopWindow, "x" | "y" | "width" | "height">;
+type LayoutArea = { left: number; top: number; right: number; bottom: number };
+
+/** Free space for windows: below/next to the desktop icons, minus padding and drop shadow. */
+function getLayoutArea(icons: DOMRect | undefined, isMobile: boolean): LayoutArea {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const right = vw - LAYOUT_PADDING - FRAME_SHADOW;
   if (isMobile) {
-    const { width, height, x, y } = getMobileWindowDimensions();
-    const maxOffset = (window.innerHeight - height - 220) / baseWindows.length;
-    const customHeights: Partial<Record<WindowId, number>> = {
-      profile: 10,
-      contact: 10,
-    };
-    const windows = baseWindows.map((w, index) => {
-      const isOpen = defaultOpenWindows.includes(w.id);
-      const z = isOpen && defaultOpenWindows[0] === w.id ? 2 : index + 1;
-      const wY = y + 220 + maxOffset * index;
-      const wX = x;
-      return { ...w, x: wX, y: wY, width, height: customHeights[w.id] ?? height, z, isOpen };
-    });
-    return windows;
+    // Icons sit at the bottom on mobile
+    return { left: LAYOUT_PADDING, top: LAYOUT_PADDING, right, bottom: (icons?.top ?? vh) - LAYOUT_GAP - FRAME_SHADOW };
   }
-  return [
-    { id: "profile", title: "Bernardo - Profile", x: 80, y: 80, z: 1, isOpen: true, width: 420, height: 260 },
-    { id: "skills", title: "Skills - Map", x: 260, y: 120, z: 2, isOpen: true, width: 460, height: 320 },
-    { id: "experience", title: "Experience - Timeline", x: 140, y: 240, z: 0, isOpen: false, width: 480, height: 280 },
-    { id: "contact", title: "Contact - Links", x: 260, y: 260, z: 0, isOpen: false, width: 360, height: 200 },
-    { id: "headshot", title: "Headshot", x: 260, y: 260, z: 0, isOpen: false, width: 360, height: 200 },
-  ];
+  // Icons sit top-left on larger screens
+  const left = (icons?.right ?? 0) + LAYOUT_GAP * 2;
+  return { left, top: LAYOUT_PADDING, right, bottom: vh - LAYOUT_PADDING - FRAME_SHADOW };
+}
+
+/**
+ * Measure open windows, then tile them inside `area`:
+ * - profile: full column width, fits its content
+ * - headshot + contact: one row, headshot left; contact wider and fitting its content, headshot matching its height
+ * - mobile/tablet (one column): skills + experience cascaded below with the same size, offset by one title bar
+ *   and sideways, so whichever is behind still shows a strip that can be tapped to bring it to the front
+ * - desktop (two columns): experience fills the left column below the row; skills alone in a narrower right column
+ * Each window then gets a small, session-stable random inset so the layout looks natural.
+ */
+function computeAutoLayout(
+  windows: DesktopWindow[],
+  area: LayoutArea,
+  isMobile: boolean,
+  jitter: LayoutJitter,
+): Partial<Record<WindowId, WindowGeometry>> {
+  const isOpen = (id: WindowId) => windows.some((w) => w.id === id && w.isOpen);
+  const frameOf = (id: WindowId) => document.querySelector<HTMLElement>(`[data-desktop-window-id="${id}"]`);
+  const regionOf = (frame: HTMLElement | null) => frame?.querySelector<HTMLElement>('[role="region"]') ?? null;
+
+  // Title bar + borders, and the cascade step (top border + title bar), from any rendered window
+  let chrome = DEFAULT_FRAME_CHROME;
+  let cascadeOffset = DEFAULT_CASCADE_OFFSET;
+  const sample = windows.map((w) => (w.isOpen ? frameOf(w.id) : null)).find(Boolean);
+  const sampleRegion = regionOf(sample ?? null);
+  if (sample && sampleRegion) {
+    chrome = sample.offsetHeight - sampleRegion.offsetHeight;
+    cascadeOffset = sampleRegion.offsetTop;
+  }
+  const fitHeight = (id: WindowId) => regionOf(frameOf(id))?.offsetHeight ?? MIN_HEIGHT / 2;
+
+  const layout: Partial<Record<WindowId, WindowGeometry>> = {};
+  const areaWidth = area.right - area.left;
+  const twoColumns = areaWidth >= TWO_COLUMN_MIN_WIDTH;
+
+  const leftWidth = twoColumns
+    ? Math.min(LEFT_COLUMN_MAX_WIDTH, Math.round((areaWidth - LAYOUT_GAP) * 0.6))
+    : Math.min(areaWidth, SINGLE_COLUMN_MAX_WIDTH);
+
+  let y = area.top;
+  if (isOpen("profile")) {
+    const height = fitHeight("profile");
+    layout.profile = { x: area.left, y, width: leftWidth, height };
+    y += height + chrome + LAYOUT_GAP;
+  }
+
+  // Headshot + contact row (headshot on the left, contact wider on the right)
+  const contactOpen = isOpen("contact");
+  const headshotOpen = isOpen("headshot");
+  if (contactOpen || headshotOpen) {
+    const both = contactOpen && headshotOpen;
+    const contactWidth = both ? Math.round((leftWidth - LAYOUT_GAP) * CONTACT_ROW_SHARE) : leftWidth;
+    const headshotWidth = both ? leftWidth - LAYOUT_GAP - contactWidth : leftWidth;
+    const rowHeight = contactOpen ? fitHeight("contact") : MIN_HEIGHT;
+    if (headshotOpen) layout.headshot = { x: area.left, y, width: headshotWidth, height: rowHeight };
+    if (contactOpen) {
+      const x = both ? area.left + headshotWidth + LAYOUT_GAP : area.left;
+      layout.contact = { x, y, width: contactWidth, height: rowHeight };
+    }
+    y += rowHeight + chrome + LAYOUT_GAP;
+  }
+
+  const fillHeight = (top: number) => Math.max(MIN_HEIGHT / 2, area.bottom - top - chrome);
+
+  if (twoColumns) {
+    // Desktop: experience below the row (narrower/shorter than the left column); skills alone in a narrower right column
+    if (isOpen("experience")) {
+      layout.experience = {
+        x: area.left,
+        y,
+        width: Math.round(leftWidth * DESKTOP_EXPERIENCE_SCALE.width),
+        height: Math.round(fillHeight(y) * DESKTOP_EXPERIENCE_SCALE.height),
+      };
+    }
+    if (isOpen("skills")) {
+      const x = area.left + leftWidth + LAYOUT_GAP;
+      const width = Math.min(SKILLS_COLUMN_MAX_WIDTH, area.right - x);
+      layout.skills = { x, y: area.top, width, height: fillHeight(area.top) };
+    }
+  } else {
+    // Mobile/tablet: skills + experience cascade (down and to the right) in the rest of the column
+    const stack = (["skills", "experience"] as WindowId[]).filter(isOpen);
+    const step = stack.length > 1 ? cascadeOffset : 0;
+    const stepX = stack.length > 1 ? (isMobile ? MOBILE_CASCADE_X : TABLET_CASCADE_X) : 0;
+    const height = fillHeight(y + step);
+    // Tablet: experience is much shorter and a bit narrower than skills; mobile keeps them the same size
+    const scale = isMobile || stack.length < 2 ? { width: 1, height: 1 } : TABLET_EXPERIENCE_SCALE;
+    stack.forEach((id, i) => {
+      const s = id === "experience" ? scale : { width: 1, height: 1 };
+      layout[id] = {
+        x: area.left + i * stepX,
+        y: y + i * step,
+        width: Math.round((leftWidth - stepX) * s.width),
+        height: Math.round(height * s.height),
+      };
+    });
+  }
+
+  // Random inset within each slot: shift right/down and shrink so the far edges never grow past the slot
+  const size = isMobile ? "mobile" : twoColumns ? "desktop" : "tablet";
+  for (const [id, g] of Object.entries(layout) as [WindowId, WindowGeometry][]) {
+    const j = jitter[id];
+    const dx = Math.round(j.x * JITTER_X[size]);
+    const dw = Math.round(j.w * JITTER_X[size]);
+    const dy = Math.round(j.y * JITTER_Y[size]);
+    const fits = FIT_CONTENT_WINDOWS.includes(id); // content-sized: keep height, the shift uses the gap below
+    layout[id] = { x: g.x + dx, y: g.y + dy, width: g.width - dx - dw, height: fits ? g.height : g.height - dy };
+  }
+
+  return layout;
 }
 
 interface DesktopLayoutProps {
@@ -114,15 +284,20 @@ interface DesktopLayoutProps {
 
 export default function DesktopLayout({ initialOsTheme = "macclassic", onOsChange }: DesktopLayoutProps) {
   const [os, setOs] = useState<OsTheme>(initialOsTheme);
+  // Follow the route (/portfolio/os/:os) when it changes without a remount, e.g. from the landing page tabs
+  useEffect(() => setOs(initialOsTheme), [initialOsTheme]);
   const isMobile = useIsMobile();
 
   const skills = getEnrichedSkills();
-  // Grouped by domain, in DOMAINS order (empty domains omitted)
-  const groupedSkills = Object.fromEntries(
-    DOMAINS.map((domain) => [domain, skills.filter((skill) => skill.domain === domain)]).filter(
-      ([, domainSkills]) => domainSkills.length > 0,
-    ),
-  ) as Record<string, ReturnType<typeof getEnrichedSkills>>;
+  const groupedSkills = skills.reduce(
+    (acc, skill) => {
+      const key = skill.domain;
+      if (!acc[key]) acc[key] = [];
+      acc[key].push(skill);
+      return acc;
+    },
+    {} as Record<string, ReturnType<typeof getEnrichedSkills>>,
+  );
 
   const getWindowContent = (id: WindowId): React.ReactNode => {
     switch (id) {
@@ -151,7 +326,7 @@ export default function DesktopLayout({ initialOsTheme = "macclassic", onOsChang
           </Suspense>
         );
       case "headshot":
-        return <img src={headshot} alt="Headshot" className="max-w-full max-h-full object-contain" />;
+        return <img src={headshot} alt="Headshot" className="w-full h-full object-contain" />;
       default:
         return null;
     }
@@ -173,6 +348,59 @@ export default function DesktopLayout({ initialOsTheme = "macclassic", onOsChang
     startHeight: number;
   } | null>(null);
 
+  const iconsRef = useRef<HTMLDivElement>(null);
+  /** Auto layout runs until the user drags or resizes a window; re-enabled when crossing the mobile breakpoint. */
+  const [autoLayout, setAutoLayout] = useState(true);
+  const stopAutoLayout = () => {
+    if (autoLayout) setAutoLayout(false);
+  };
+  const [jitter] = useState(createLayoutJitter);
+  const windowsRef = useRef(windows);
+  windowsRef.current = windows;
+
+  // Re-enable auto layout when crossing the mobile breakpoint (keeps open state and stacking)
+  const prevIsMobile = useRef(isMobile);
+  useLayoutEffect(() => {
+    if (prevIsMobile.current === isMobile) return;
+    prevIsMobile.current = isMobile;
+    setAutoLayout(true);
+  }, [isMobile]);
+
+  // Measure content/icons and tile windows; re-run when content (lazy chunks) or viewport size changes
+  const openSignature = windows
+    .filter((w) => w.isOpen)
+    .map((w) => w.id)
+    .join(",");
+  useLayoutEffect(() => {
+    if (!autoLayout) return;
+    const apply = () => {
+      const area = getLayoutArea(iconsRef.current?.getBoundingClientRect(), isMobile);
+      const layout = computeAutoLayout(windowsRef.current, area, isMobile, jitter);
+      setWindows((prev) => {
+        let changed = false;
+        const next = prev.map((w) => {
+          const g = layout[w.id];
+          if (!g || (g.x === w.x && g.y === w.y && g.width === w.width && g.height === w.height)) return w;
+          changed = true;
+          return { ...w, ...g };
+        });
+        return changed ? next : prev;
+      });
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    if (iconsRef.current) observer.observe(iconsRef.current);
+    for (const id of FIT_CONTENT_WINDOWS) {
+      const region = document.querySelector(`[data-desktop-window-id="${id}"] [role="region"]`);
+      if (region) observer.observe(region);
+    }
+    window.addEventListener("resize", apply);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", apply);
+    };
+  }, [autoLayout, isMobile, openSignature, jitter]);
+
   const [maxWindowZ, setMaxWindowZ] = useState(windows.reduce((max, w) => (w.z > max ? w.z : max), 0));
 
   const bringToFront = (id: WindowId) => {
@@ -185,6 +413,7 @@ export default function DesktopLayout({ initialOsTheme = "macclassic", onOsChang
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     if (resizing) {
+      stopAutoLayout();
       const { sides, id, startX, startY, startWidth, startHeight } = resizing;
       const deltaX = e.clientX - startX;
       const deltaY = e.clientY - startY;
@@ -209,6 +438,7 @@ export default function DesktopLayout({ initialOsTheme = "macclassic", onOsChang
       return;
     }
     if (dragging) {
+      stopAutoLayout();
       const { id, offsetX, offsetY } = dragging;
       let x = e.clientX - offsetX;
       let y = e.clientY - offsetY;
@@ -236,6 +466,7 @@ export default function DesktopLayout({ initialOsTheme = "macclassic", onOsChang
       if (!dragging || dragging.touchId === undefined) return;
       const t = getTouchClient(e, dragging.touchId);
       if (!t) return;
+      stopAutoLayout();
       let x = t.clientX - dragging.offsetX;
       let y = t.clientY - dragging.offsetY;
       setWindows((prev) => {
@@ -246,7 +477,8 @@ export default function DesktopLayout({ initialOsTheme = "macclassic", onOsChang
         return prev.map((w) => (w.id === dragging.id ? { ...w, x, y } : w));
       });
     },
-    [dragging, getTouchClient, isMobile],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- stopAutoLayout only reads autoLayout
+    [dragging, getTouchClient, isMobile, autoLayout],
   );
 
   const handleTouchEnd = useCallback(() => {
@@ -266,6 +498,8 @@ export default function DesktopLayout({ initialOsTheme = "macclassic", onOsChang
     return () => document.removeEventListener("touchmove", onTouchMove);
   }, [dragging?.touchId]);
 
+  // Re-tint iOS Safari toolbars on theme change (when embedded, the landing page does it)
+  useThemeColor(isEmbedded() ? undefined : OS_DESKTOP_COLORS[os].bg);
   // Sync :root/body background with desktop color so iOS Safari top/bottom bars match the theme
   useEffect(() => {
     const { bg, color } = OS_DESKTOP_COLORS[os];
@@ -279,6 +513,7 @@ export default function DesktopLayout({ initialOsTheme = "macclassic", onOsChang
     html.style.color = color;
     body.style.backgroundColor = bg;
     body.style.color = color;
+    postToParent({ type: "portfolio:background", color: bg });
     return () => {
       html.style.backgroundColor = prevHtmlBg;
       html.style.color = prevHtmlColor;
@@ -356,7 +591,9 @@ export default function DesktopLayout({ initialOsTheme = "macclassic", onOsChang
   return (
     <div
       data-theme={os}
-      className={`min-h-screen ${desktopBg} relative ${resizing ? "select-none" : ""}`}
+      className={`${isMobile ? "h-[100dvh] overflow-hidden" : "min-h-screen"} ${desktopBg} relative ${
+        resizing ? "select-none" : ""
+      }`}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onTouchMove={handleTouchMove}
@@ -365,7 +602,11 @@ export default function DesktopLayout({ initialOsTheme = "macclassic", onOsChang
       aria-label="Desktop icons"
     >
       <div
-        className="absolute left-2 top-2 sm:left-4 sm:top-4 space-y-2 sm:space-y-4 text-[10px] sm:text-[11px] text-base-100 max-w-[50vw] sm:max-w-none"
+        ref={iconsRef}
+        className={`absolute text-[10px] sm:text-[11px] text-base-100 ${
+          isMobile ? "inset-x-2 bottom-2 flex justify-center" : "left-4 top-4 space-y-4"
+        }`}
+        style={isMobile ? { marginBottom: "env(safe-area-inset-bottom)" } : undefined}
         role="navigation"
       >
         <div className="grid grid-cols-3 md:grid-cols-2 gap-1.5 sm:gap-2 justify-items-center">
@@ -375,7 +616,17 @@ export default function DesktopLayout({ initialOsTheme = "macclassic", onOsChang
             let iconElement: React.ReactNode = null;
             let maskStyle: CSSProperties | undefined;
             if (typeof iconDef === "string") {
-              iconElement = <img src={iconDef} alt={icon.label} className="max-w-full max-h-full" />;
+              // Mac Classic: black pixel icons invert to white when selected, like System 7
+              iconElement = (
+                <img
+                  src={iconDef}
+                  alt=""
+                  aria-hidden
+                  className={`w-full h-full object-contain [image-rendering:pixelated] ${
+                    os === "macclassic" ? "group-focus:invert" : ""
+                  }`}
+                />
+              );
               maskStyle = {
                 WebkitMaskImage: `url(${iconDef})`,
                 maskImage: `url(${iconDef})`,
@@ -473,6 +724,7 @@ export default function DesktopLayout({ initialOsTheme = "macclassic", onOsChang
                 height={w.height}
                 isFocused={w.z === maxWindowZ}
                 isMobile={isMobile}
+                fitContent={autoLayout && FIT_CONTENT_WINDOWS.includes(w.id)}
                 onMouseDownTitle={handleMouseDownTitle}
                 onTouchStartTitle={handleTouchStartTitle}
                 onMouseDownWindow={handleMouseDownWindow}

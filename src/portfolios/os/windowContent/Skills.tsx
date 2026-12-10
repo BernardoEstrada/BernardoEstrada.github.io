@@ -3,7 +3,6 @@ import type { SkillsProps } from "./props";
 export default function Skills({ groupedSkills }: SkillsProps) {
   return (
     <div className="flex h-full flex-col p-3 text-[11px]">
-      <p className="mb-2">Skills grouped by domain, noting where they were learned and since when.</p>
       <div className="grid flex-1 grid-cols-1 gap-2 overflow-auto">
         {Object.entries(groupedSkills).map(([domain, domainSkills]) => (
           <div key={domain} className="border border-base-300 bg-base-100 p-2">
